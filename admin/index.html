@@ -1,0 +1,114 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><title>غرفة قيادة مداد</title>
+<style>
+  body{background:#000;color:#e7e9ea;font-family:Segoe UI,Tahoma,sans-serif;margin:0;padding:16px}
+  .card{background:#16181c;border:1px solid #2f3336;border-radius:14px;padding:16px;margin-bottom:16px}
+  input{background:#000;color:#fff;border:1px solid #2f3336;padding:10px;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:8px}
+  button{background:#00BA7C;color:#fff;border:none;padding:10px 16px;border-radius:999px;font-weight:bold;cursor:pointer}
+  button.red{background:#f4212e} button.blue{background:#1d9bf0} button.purple{background:#7856ff}
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  .phone{border:3px solid #2f3336;border-radius:26px;padding:14px;background:#000;min-height:320px;display:flex;flex-direction:column;justify-content:space-between}
+</style></head>
+<body>
+<div id="loginBox" class="card" style="max-width:400px;margin:80px auto;text-align:center">
+  <h2 style="color:#00BA7C">🔐 دخول غرفة قيادة مداد</h2>
+  <input id="passIn" type="password" placeholder="أدخل كلمة سر الإدارة">
+  <button style="width:100%" onclick="doLogin()">دخول إلى غرفة التحكم</button>
+</div>
+<div id="adminBox" style="display:none;max-width:1100px;margin:auto">
+  <div class="card" style="border:2px solid #00BA7C">
+    <h2 style="color:#00BA7C;margin-top:0">🎛 المحرر المرئي الحي ولوحة التحكم الشاملة</h2>
+    <div class="grid2">
+      <div>
+        <h4>1. اختر الغرفة أو أنشئ قائمة جديدة:</h4>
+        <div id="roomsBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <input id="newRoomName" placeholder="اسم قائمة جديدة (مثل: الترند)" style="margin:0">
+          <button class="purple" style="white-space:nowrap" onclick="createRoom()">➕ إنشاء قائمة</button>
+        </div>
+        <h4 id="activeRoomTitle" style="color:#00BA7C">الغرفة المختارة: الرئيسية</h4>
+        <input id="itemTitle" placeholder="اسم الزر أو البطاقة داخل هذه القائمة">
+        <input id="itemBody" placeholder="المحتوى أو الرابط عند الضغط">
+        <button style="width:100%" onclick="addItem()">➕ إضافة داخل القائمة وحفظ</button>
+        <div id="roomItemsList" style="margin-top:10px"></div>
+      </div>
+      <div class="phone">
+        <div id="phoneHeader" style="background:#00BA7C;padding:10px;border-radius:12px;text-align:center;font-weight:bold">معاينة تطبيق مداد</div>
+        <div id="phoneBody" style="padding:10px;flex:1"></div>
+        <div id="phoneNav" style="display:flex;justify-content:space-around;border-top:1px solid #2f3336;padding-top:8px;flex-wrap:wrap;gap:6px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="color:#00BA7C;margin-top:0">⚙️ الإعدادات العامة، الإشعارات، تغيير كلمة السر والكلمات</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <input id="appNameIn" placeholder="📱 اسم التطبيق">
+      <input id="siteUrlIn" placeholder="🌐 رابط المتصفح / الموقع">
+      <input id="noticeIn" placeholder="📢 إرسال إشعار عام للجميع">
+      <input id="oldWordIn" placeholder="✏️ كلمة في التطبيق لتغييرها">
+      <input id="newWordIn" placeholder="الكلمة البديلة الجديدة">
+      <input id="newPassIn" placeholder="🔑 تغيير كلمة سر لوحة التحكم">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px"><select id="paidVerifyIn" style="background:#000;color:#fff;border:1px solid #2f3336;padding:10px;border-radius:8px"><option value="off">💳 التوثيق المدفوع: متوقف</option><option value="on">💳 التوثيق المدفوع: مفعّل (تلقائي)</option></select><input id="bluePriceIn" placeholder="🔵 رسوم التوثيق الأزرق ($)" style="margin:0"><input id="goldPriceIn" placeholder="🟡 رسوم التوثيق الذهبي ($)" style="margin:0"></div><button style="width:100%;margin-top:10px" onclick="saveGeneral()">💾 حفظ وتطبيق جميع التغييرات</button>
+  </div>
+  <div class="card">
+    <h3 style="color:#00BA7C;margin-top:0">✅ التوثيق وإدارة الأعضاء</h3>
+    <div id="usersList"></div>
+  </div>
+</div>
+<script>
+let db={}, activeRoom='home';
+const baseRooms=[{id:'home',name:'🏠 الرئيسية'},{id:'messages',name:'✉️ الرسائل'},{id:'profile',name:'👤 الملف الشخصي'},{id:'settings',name:'⚙️ الإعدادات'}];
+async function doLogin(){
+  db=await(await fetch('/data')).json();
+  const realPass='123456';
+  if(document.getElementById('passIn').value!==realPass) return alert('كلمة السر غير صحيحة');
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('adminBox').style.display='block';
+  renderAll();
+}
+async function sync(){
+  await fetch('/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)}); renderAll();
+}
+function getAllRooms(){ return [...baseRooms,...(db.customRooms||[])]; }
+function createRoom(){
+  const n=document.getElementById('newRoomName').value.trim(); if(!n) return alert('اكتب اسم القائمة');
+  db.customRooms=db.customRooms||[]; const id='room_'+Date.now(); db.customRooms.push({id,name:'📌 '+n});
+  document.getElementById('newRoomName').value=''; activeRoom=id; sync();
+}
+function selectRoom(id){ activeRoom=id; renderAll(); }
+function addItem(){
+  const title=document.getElementById('itemTitle').value.trim(), body=document.getElementById('itemBody').value.trim();
+  if(!title) return alert('اكتب اسم العنصر');
+  db.screenWidgets=db.screenWidgets||[]; db.screenWidgets.push({target:activeRoom,title,body});
+  document.getElementById('itemTitle').value=''; document.getElementById('itemBody').value=''; sync();
+}
+function delItem(idx){
+  const items=(db.screenWidgets||[]).filter(w=>w.target===activeRoom); const t=items[idx];
+  db.screenWidgets=(db.screenWidgets||[]).filter(w=>w!==t); sync();
+}
+function saveGeneral(){
+  const an=document.getElementById('appNameIn').value.trim(), su=document.getElementById('siteUrlIn').value.trim(),
+        nt=document.getElementById('noticeIn').value.trim(), ow=document.getElementById('oldWordIn').value.trim(),
+        nw=document.getElementById('newWordIn').value.trim(), np=document.getElementById('newPassIn').value.trim();
+  if(an) db.appName=an; db.paidVerify=(document.getElementById('paidVerifyIn').value==='on'); const bp=document.getElementById('bluePriceIn').value.trim(), gp=document.getElementById('goldPriceIn').value.trim(); if(bp) db.bluePrice=bp; if(gp) db.goldPrice=gp; if(su) db.siteUrl=su; if(np) db.adminPass=np;
+  if(nt){ db.notifications=db.notifications||[]; db.notifications.unshift({title:'إشعار الإدارة',body:nt,time:'الآن'}); document.getElementById('noticeIn').value=''; }
+  if(ow&&nw){ db.textOverrides=db.textOverrides||{}; db.textOverrides[ow]=nw; document.getElementById('oldWordIn').value=''; document.getElementById('newWordIn').value=''; }
+  sync(); alert('تم الحفظ والتطبيق بنجاح!');
+}
+function approveUser(i,badge){ db.users[i].verified=true; db.users[i].badge=badge; sync(); }
+function renderAll(){
+  const rooms=getAllRooms(), cur=rooms.find(r=>r.id===activeRoom)||rooms[0];
+  document.getElementById('activeRoomTitle').innerText='الغرفة المختارة: '+cur.name;
+  document.getElementById('phoneHeader').innerText=(db.appName||'مداد')+' - '+cur.name;
+  document.getElementById('roomsBar').innerHTML=rooms.map(r=>`<button class="${r.id===activeRoom?'blue':''}" onclick="selectRoom('${r.id}')">${r.name}</button>`).join('');
+  document.getElementById('phoneNav').innerHTML=rooms.map(r=>`<span style="cursor:pointer;font-size:13px" onclick="selectRoom('${r.id}')">${r.name}</span>`).join('');
+  const items=(db.screenWidgets||[]).filter(w=>w.target===activeRoom);
+  document.getElementById('phoneBody').innerHTML=items.length===0?'<p style="color:#666;text-align:center;margin-top:45px">لا توجد إضافات داخل هذه الغرفة</p>':items.map(it=>`<div class="card" style="padding:10px;margin-bottom:8px"><b>${it.title}</b><div style="color:#888;font-size:12px">${it.body||''}</div></div>`).join('');
+  document.getElementById('roomItemsList').innerHTML=items.map((it,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222"><span>${it.title}</span><button class="red" style="padding:4px 10px" onclick="delItem(${i})">حذف</button></div>`).join('');
+  const users=db.users||[];
+  document.getElementById('usersList').innerHTML=users.map((u,i)=>`<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #222"><span><b>${u.name||''}</b> (@${u.username||''}) ${u.verified?'✅':''}</span><div><button class="blue" style="padding:4px 10px" onclick="approveUser(${i},'blue')">توثيق أزرق</button> <button style="background:#ffd700;color:#000;padding:4px 10px" onclick="approveUser(${i},'gold')">توثيق ذهبي</button></div></div>`).join('');
+}
+</script></body></html>

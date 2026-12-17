@@ -96174,7 +96174,7 @@ if(h&&J.d(J.ag(i,"date"),l)){g=J.ag(i,"sent")
 f=g==null?0:g}else f=0
 if(h&&J.d(J.ag(i,"date"),l)){h=J.ag(i,"tries")
 e=h==null?0:h}else e=0
-if(f>=2||e>=2){c.hw("\u062d\u062f\u062b \u062e\u0637\u0623\u060c \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u063a\u062f\u0627\u064b")
+if(f>=4||e>=4){c.hw("\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u0627\u064b")
 s=1
 break}m=B.d.a3(B.d.a1l(B.j.k(1e5+A.aFq(new A.fj(Date.now(),0,!1))*899),6,"7"),0,6)
 s=4
@@ -96225,7 +96225,7 @@ if(m&&J.d(J.ag(n,"date"),g)){l=J.ag(n,"sent")
 k=l==null?0:l}else k=0
 if(m&&J.d(J.ag(n,"date"),g)){m=J.ag(n,"tries")
 j=m==null?0:m}else j=0
-if(j>=2){i.hw("\u062d\u062f\u062b \u062e\u0637\u0623\u060c \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u063a\u062f\u0627\u064b")
+if(j>=4){i.hw("\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u0627\u064b")
 s=1
 break}s=B.d.bl(i.w.a.a)===i.f?4:6
 break
@@ -96235,7 +96235,7 @@ break
 case 6:m=j+1
 s=7
 return A.M(A.aP8(A.d0(h),B.af.iW(A.an(["date",g,"sent",k,"tries",m,"code",i.f],t.N,t.K),null)),$async$$0)
-case 7:i.hw(m>=2?"\u062d\u062f\u062b \u062e\u0637\u0623\u060c \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u063a\u062f\u0627\u064b":"\u0627\u0644\u0631\u0645\u0632 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u060c \u0628\u0642\u064a\u062a \u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u062d\u062f\u0629")
+case 7:i.hw(m>=4?"\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u0627\u064b":"\u0627\u0644\u0631\u0645\u0632 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d\u060c \u0628\u0642\u064a\u062a \u0645\u062d\u0627\u0648\u0644\u0629 \u0648\u0627\u062d\u062f\u0629")
 case 5:case 1:return A.Q(q,r)}})
 return A.R($async$$0,r)},
 $S:12}

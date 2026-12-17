@@ -96008,7 +96008,7 @@ n.Z(new A.aot(n))
 s=1
 break}b=t.N
 s=8
-return A.M(A.tK(A.d0("https://googleapis.com"),A.an(["Authorization","Bearer "+l],b,b)),$async$rb)
+return A.M(A.tK(A.d0("https://www.googleapis.com/oauth2/v3/userinfo"),A.an(["Authorization","Bearer "+l],b,b)),$async$rb)
 case 8:k=a6
 j=B.af.l5(0,B.S.eN(0,k.w),null)
 a=J.ag(j,"email")
